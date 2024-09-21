@@ -30,19 +30,19 @@ Float:g_fUserDeathTimer[MAX_PLAYERS + 1], g_iUserLife[MAX_PLAYERS + 1], g_pSprit
 g_iFakeMetaAddToFullPack, g_iFakeMetaCheckVisibility, HamHook:g_iHamHookForwards[15];
 new const g_szHamHookEntityBlock[][] =
 {
-	"func_vehicle", // Управляемая машина
-	"func_tracktrain", // Управляемый поезд
-	"func_tank", // Управляемая пушка
-	"game_player_hurt", // При активации наносит игроку повреждения
-	"func_recharge", // Увеличение запаса бронижелета
-	"func_healthcharger", // Увеличение процентов здоровья
-	"game_player_equip", // Выдаёт оружие
-	"player_weaponstrip", // Забирает всё оружие
-	"trigger_hurt", // Наносит игроку повреждения
-	"trigger_gravity", // Устанавливает игроку силу гравитации
-	"armoury_entity", // Объект лежащий на карте, оружия, броня или гранаты
-	"weaponbox", // Оружие выброшенное игроком
-	"weapon_shield" // Щит
+	"func_vehicle", // РЈРїСЂР°РІР»СЏРµРјР°СЏ РјР°С€РёРЅР°
+	"func_tracktrain", // РЈРїСЂР°РІР»СЏРµРјС‹Р№ РїРѕРµР·Рґ
+	"func_tank", // РЈРїСЂР°РІР»СЏРµРјР°СЏ РїСѓС€РєР°
+	"game_player_hurt", // РџСЂРё Р°РєС‚РёРІР°С†РёРё РЅР°РЅРѕСЃРёС‚ РёРіСЂРѕРєСѓ РїРѕРІСЂРµР¶РґРµРЅРёСЏ
+	"func_recharge", // РЈРІРµР»РёС‡РµРЅРёРµ Р·Р°РїР°СЃР° Р±СЂРѕРЅРёР¶РµР»РµС‚Р°
+	"func_healthcharger", // РЈРІРµР»РёС‡РµРЅРёРµ РїСЂРѕС†РµРЅС‚РѕРІ Р·РґРѕСЂРѕРІСЊСЏ
+	"game_player_equip", // Р’С‹РґР°С‘С‚ РѕСЂСѓР¶РёРµ
+	"player_weaponstrip", // Р—Р°Р±РёСЂР°РµС‚ РІСЃС‘ РѕСЂСѓР¶РёРµ
+	"trigger_hurt", // РќР°РЅРѕСЃРёС‚ РёРіСЂРѕРєСѓ РїРѕРІСЂРµР¶РґРµРЅРёСЏ
+	"trigger_gravity", // РЈСЃС‚Р°РЅР°РІР»РёРІР°РµС‚ РёРіСЂРѕРєСѓ СЃРёР»Сѓ РіСЂР°РІРёС‚Р°С†РёРё
+	"armoury_entity", // РћР±СЉРµРєС‚ Р»РµР¶Р°С‰РёР№ РЅР° РєР°СЂС‚Рµ, РѕСЂСѓР¶РёСЏ, Р±СЂРѕРЅСЏ РёР»Рё РіСЂР°РЅР°С‚С‹
+	"weaponbox", // РћСЂСѓР¶РёРµ РІС‹Р±СЂРѕС€РµРЅРЅРѕРµ РёРіСЂРѕРєРѕРј
+	"weapon_shield" // Р©РёС‚
 };
 
 public plugin_precache()
