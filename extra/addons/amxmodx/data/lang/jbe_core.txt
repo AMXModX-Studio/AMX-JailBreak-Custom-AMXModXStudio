@@ -60,6 +60,11 @@ JBE_MENU_MAIN_LAST_PN = Последний заключенный
 JBE_MENU_MAIN_CHIEF = Меню начальника
 JBE_MENU_MAIN_TAKE_CHIEF = Стать начальником
 JBE_MENU_MAIN_TEAM = Выбор команды
+JBE_MENU_MAIN_DONATE = Привилегии
+JBE_MENU_MAIN_LK = Личный Кабинет
+JBE_MENU_MAIN_FUN = Развлечения
+JBE_MENU_MAIN_SETTINGS = Настройки
+
 JBE_MENU_MAIN_VIP = Вип меню
 JBE_MENU_MAIN_ADMIN = Админ меню
 JBE_MENU_MAIN_SUPER_ADMIN = Супер админ меню

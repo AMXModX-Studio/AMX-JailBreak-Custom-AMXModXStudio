@@ -1424,7 +1424,7 @@ public Handle_WeaponsGuardMenu(id, iKey)
 Show_MainPnMenu(id)
 {
 	jbe_informer_offset_up(id);
-	new szMenu[512], iKeys = (1<<1|1<<4|1<<8|1<<9), iUserAlive = IsSetBit(g_iBitUserAlive, id),
+	new szMenu[512], iKeys = (1<<1|1<<4|1<<5|1<<6|1<<7|1<<8|1<<9), iUserAlive = IsSetBit(g_iBitUserAlive, id),
 	iLen = formatex(szMenu, charsmax(szMenu), "\y%L^n^n", id, "JBE_MENU_MAIN_TITLE");
 	if(iUserAlive && (g_iDayMode == 1 || g_iDayMode == 2) && IsNotSetBit(g_iBitUserDuel, id))
 	{
@@ -1446,25 +1446,10 @@ Show_MainPnMenu(id)
 	}
 	else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[4] \d%L^n", id, "JBE_MENU_MAIN_LAST_PN");
 	iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[5] \w%L^n", id, "JBE_MENU_MAIN_TEAM");
-	if((g_iDayMode == 1 || g_iDayMode == 2) && IsSetBit(g_iBitUserVip, id))
-	{
-		iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[6] \w%L^n", id, "JBE_MENU_MAIN_VIP");
-		iKeys |= (1<<5);
-	}
-	else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[6] \d%L^n", id, "JBE_MENU_MAIN_VIP");
-	if(IsSetBit(g_iBitUserAdmin, id))
-	{
-		iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[7] \w%L^n", id, "JBE_MENU_MAIN_ADMIN");
-		iKeys |= (1<<6);
-	}
-	else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[7] \d%L^n", id, "JBE_MENU_MAIN_ADMIN");
-	if((g_iDayMode == 1 || g_iDayMode == 2) && IsSetBit(g_iBitUserSuperAdmin, id))
-	{
-		iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[8] \w%L^n", id, "JBE_MENU_MAIN_SUPER_ADMIN");
-		iKeys |= (1<<7);
-	}
-	else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[8] \d%L^n", id, "JBE_MENU_MAIN_SUPER_ADMIN");
-	iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[9] \w%L^n", id, "JBE_MENU_MAIN_MANAGE_SOUND");
+	iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[6] \w%L^n", id, "JBE_MENU_MAIN_DONATE");
+	iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[7] \w%L^n", id, "JBE_MENU_MAIN_LK");
+	iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[8] \w%L^n", id, "JBE_MENU_MAIN_FUN");
+	iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[9] \w%L^n", id, "JBE_MENU_MAIN_SETTINGS");
 	formatex(szMenu[iLen], charsmax(szMenu) - iLen, "^n\y[0] \w%L", id, "JBE_MENU_EXIT");
 	return show_menu(id, iKeys, szMenu, -1, "Show_MainPnMenu");
 }
@@ -1478,10 +1463,10 @@ public Handle_MainPnMenu(id, iKey)
 		case 2: if(g_iDayMode == 1 || g_iDayMode == 2) return Cmd_CostumesMenu(id);
 		case 3: if(id == g_iLastPnId && IsSetBit(g_iBitUserAlive, id)) return Show_LastPrisonerMenu(id);
 		case 4: return Show_ChooseTeamMenu(id, 1);
-		case 5: if((g_iDayMode == 1 || g_iDayMode == 2)) return Show_VipMenu(id);
-		case 6: return Show_AdminMenu(id);
-		case 7: if((g_iDayMode == 1 || g_iDayMode == 2)) return Show_SuperAdminMenu(id);
-		case 8: return Show_ManageSoundMenu(id);
+		case 5: return Show_DonateMenu(id);
+		case 6: return Show_CabinetMenu(id);
+		case 7: return Show_FunMenu(id);
+		case 8: return Show_SettingsMenu(id);
 		case 9: return PLUGIN_HANDLED;
 	}
 	return Show_MainPnMenu(id);
@@ -1490,7 +1475,7 @@ public Handle_MainPnMenu(id, iKey)
 Show_MainGrMenu(id)
 {
 	jbe_informer_offset_up(id);
-	new szMenu[512], iKeys = (1<<1|1<<4|1<<8|1<<9), iUserAlive = IsSetBit(g_iBitUserAlive, id),
+	new szMenu[512], iKeys = (1<<1|1<<4|1<<5|1<<6|1<<7|1<<8|1<<9), iUserAlive = IsSetBit(g_iBitUserAlive, id),
 	iLen = formatex(szMenu, charsmax(szMenu), "\y%L^n^n", id, "JBE_MENU_MAIN_TITLE");
 	if(iUserAlive && (g_iDayMode == 1 || g_iDayMode == 2) && IsNotSetBit(g_iBitUserDuel, id))
 	{
@@ -1521,25 +1506,10 @@ Show_MainGrMenu(id)
 	}
 	else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[4] \d%L^n", id, "JBE_MENU_MAIN_TAKE_CHIEF");
 	iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[5] \w%L^n", id, "JBE_MENU_MAIN_TEAM");
-	if((g_iDayMode == 1 || g_iDayMode == 2) && IsSetBit(g_iBitUserVip, id))
-	{
-		iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[6] \w%L^n", id, "JBE_MENU_MAIN_VIP");
-		iKeys |= (1<<5);
-	}
-	else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[6] \d%L^n", id, "JBE_MENU_MAIN_VIP");
-	if(IsSetBit(g_iBitUserAdmin, id))
-	{
-		iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[7] \w%L^n", id, "JBE_MENU_MAIN_ADMIN");
-		iKeys |= (1<<6);
-	}
-	else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[7] \d%L^n", id, "JBE_MENU_MAIN_ADMIN");
-	if((g_iDayMode == 1 || g_iDayMode == 2) && IsSetBit(g_iBitUserSuperAdmin, id))
-	{
-		iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[8] \w%L^n", id, "JBE_MENU_MAIN_SUPER_ADMIN");
-		iKeys |= (1<<7);
-	}
-	else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[8] \d%L^n", id, "JBE_MENU_MAIN_SUPER_ADMIN");
-	iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[9] \w%L^n", id, "JBE_MENU_MAIN_MANAGE_SOUND");
+	iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[6] \w%L^n", id, "JBE_MENU_MAIN_DONATE");
+	iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[7] \w%L^n", id, "JBE_MENU_MAIN_LK");
+	iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[8] \w%L^n", id, "JBE_MENU_MAIN_FUN");
+	iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[9] \w%L^n", id, "JBE_MENU_MAIN_SETTINGS");
 	formatex(szMenu[iLen], charsmax(szMenu) - iLen, "^n\y[0] \w%L", id, "JBE_MENU_EXIT");
 	return show_menu(id, iKeys, szMenu, -1, "Show_MainGrMenu");
 }
@@ -1564,10 +1534,10 @@ public Handle_MainGrMenu(id, iKey)
 			}
 		}
 		case 4: return Show_ChooseTeamMenu(id, 1);
-		case 5: if((g_iDayMode == 1 || g_iDayMode == 2)) return Show_VipMenu(id);
-		case 6: return Show_AdminMenu(id);
-		case 7: if((g_iDayMode == 1 || g_iDayMode == 2)) return Show_SuperAdminMenu(id);
-		case 8: return Show_ManageSoundMenu(id);
+		case 5: return Show_DonateMenu(id);
+		case 6: return Show_CabinetMenu(id);
+		case 7: return Show_FunMenu(id);
+		case 8: return Show_SettingsMenu(id);
 		case 9: return PLUGIN_HANDLED;
 	}
 	return Show_MainGrMenu(id);
