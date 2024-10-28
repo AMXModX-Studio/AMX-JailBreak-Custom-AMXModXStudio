@@ -110,7 +110,7 @@
 #define HING_JUMP 15
 #define FAST_RUN 16
 #define DOUBLE_JUMP 17
-#define RANDOM_GLOW 18
+//#define RANDOM_GLOW 18
 #define AUTO_BHOP 19
 #define DOUBLE_DAMAGE 20
 #define LOW_GRAVITY 21
@@ -287,7 +287,13 @@ enum _:DATA_COSTUMES
 	ENTITY,
 	bool:HIDE
 }
+enum _:DATA_COSTUMES_LIST {
+	COSTUMES_PATH,
+	COSTUMES_NAME,
+	COSTUMES_TYPE
+};
 new Array:g_aCostumesList, g_iCostumesListSize, g_eUserCostumes[MAX_PLAYERS + 1][DATA_COSTUMES];
+new g_bCostumesMenuType[MAX_PLAYER + 1];
 
 /* -> Битсуммы, переменные и массивы для футбола -> */
 new g_iSoccerBall, Float:g_flSoccerBallOrigin[3], bool:g_bSoccerBallTouch, bool:g_bSoccerBallTrail, bool:g_bSoccerStatus,
@@ -405,13 +411,21 @@ jbe_player_models_read_file(szCfgFile[])
 jbe_costume_models_read_file(szCfgFile[])
 {
 	new szBuffer[64], iLine, iLen;
-	g_aCostumesList = ArrayCreate(64);
+	g_aCostumesList = ArrayCreate(DATA_COSTUMES_LIST);
+	new aCostumeData[DATA_COSTUMES_LIST];
+	new sModel[64], sName[64], iType;
 	while(read_file(szCfgFile, iLine++, szBuffer, charsmax(szBuffer), iLen))
 	{
-		if(!iLen || iLen > 32 || szBuffer[0] == ';') continue;
-		format(szBuffer, charsmax(szBuffer), "models/jb_engine/costumes/%s.mdl", szBuffer);
-		ArrayPushString(g_aCostumesList, szBuffer);
-		engfunc(EngFunc_PrecacheModel, szBuffer);
+		if(!iLen || szBuffer[0] == ';') continue;
+		if(parse(szBuffer, sModel, charsmax(sModel), sName, charsmax(sName), iType) == 3) {
+			format(szBuffer, charsmax(szBuffer), "models/jb_engine/costumes/%s.mdl", sModel);
+			aCostumesList[COSTUMES_PATH] = szBuffer;
+			aCostumesList[COSTUMES_NAME] = sName;
+			aCostumesList[COSTUMES_TYPE] = iType;
+			ArrayPushArray(g_aCostumesList, aCostumesList);
+			//ArrayPushString(g_aCostumesList, szBuffer);
+			engfunc(EngFunc_PrecacheModel, szBuffer);
+		}
 	}
 	g_iCostumesListSize = ArraySize(g_aCostumesList);
 }
@@ -548,6 +562,7 @@ public client_putinserver(id)
 		if(iFlags & ADMIN_LEVEL_C) SetBit(g_iBitUserSuperAdmin, id);
 	}
 	if(iFlags & ADMIN_LEVEL_G) SetBit(g_iBitUserHook, id);
+	g_bCostumesMenuType[id] = 0;
 }
 
 public client_disconnect(id)
@@ -748,7 +763,7 @@ public jbe_get_cvars()
 	g_iShopCvars[HING_JUMP] = get_cvar_num("jbe_pn_price_hing_jump");
 	g_iShopCvars[FAST_RUN] = get_cvar_num("jbe_pn_price_fast_run");
 	g_iShopCvars[DOUBLE_JUMP] = get_cvar_num("jbe_pn_price_double_jump");
-	g_iShopCvars[RANDOM_GLOW] = get_cvar_num("jbe_pn_price_random_glow");
+	//g_iShopCvars[RANDOM_GLOW] = get_cvar_num("jbe_pn_price_random_glow");
 	g_iShopCvars[AUTO_BHOP] = get_cvar_num("jbe_pn_price_auto_bhop");
 	g_iShopCvars[DOUBLE_DAMAGE] = get_cvar_num("jbe_pn_price_double_damage");
 	g_iShopCvars[LOW_GRAVITY] = get_cvar_num("jbe_pn_price_low_gravity");
@@ -1240,12 +1255,13 @@ menu_init()
 	register_menucmd(register_menuid("Show_ShopPrisonersMenu"), (1<<0|1<<1|1<<2|1<<3|1<<8|1<<9), "Handle_ShopPrisonersMenu");
 	register_menucmd(register_menuid("Show_ShopWeaponsMenu"), (1<<0|1<<1|1<<2|1<<3|1<<4|1<<5|1<<9), "Handle_ShopWeaponsMenu");
 	register_menucmd(register_menuid("Show_ShopItemsMenu"), (1<<0|1<<1|1<<2|1<<3|1<<4|1<<5|1<<6|1<<7|1<<8|1<<9), "Handle_ShopItemsMenu");
-	register_menucmd(register_menuid("Show_ShopSkillsMenu"), (1<<0|1<<1|1<<2|1<<3|1<<4|1<<5|1<<6|1<<9), "Handle_ShopSkillsMenu");
+	register_menucmd(register_menuid("Show_ShopSkillsMenu"), (1<<0|1<<1|1<<2|1<<3|1<<4|1<<5|1<<9), "Handle_ShopSkillsMenu");
 	register_menucmd(register_menuid("Show_ShopOtherMenu"), (1<<0|1<<1|1<<2|1<<3|1<<4|1<<5|1<<9), "Handle_ShopOtherMenu");
 	register_menucmd(register_menuid("Show_PrankPrisonerMenu"), (1<<0|1<<1|1<<2|1<<3|1<<4|1<<5|1<<6|1<<7|1<<8|1<<9), "Handle_PrankPrisonerMenu");
 	register_menucmd(register_menuid("Show_ShopGuardMenu"), (1<<0|1<<1|1<<2|1<<3|1<<4|1<<5|1<<6|1<<8|1<<9), "Handle_ShopGuardMenu");
 	register_menucmd(register_menuid("Show_MoneyTransferMenu"), (1<<0|1<<1|1<<2|1<<3|1<<4|1<<5|1<<6|1<<7|1<<8|1<<9), "Handle_MoneyTransferMenu");
 	register_menucmd(register_menuid("Show_MoneyAmountMenu"), (1<<0|1<<1|1<<2|1<<3|1<<4|1<<7|1<<8|1<<9), "Handle_MoneyAmountMenu");
+	register_menucmd(register_menuid("Show_CostumesTypeMenu"), (1<<0|1<<1|1<<2|1<<8|1<<9), "Handle_CostumesTypeMenu");
 	register_menucmd(register_menuid("Show_CostumesMenu"), (1<<0|1<<1|1<<2|1<<3|1<<4|1<<5|1<<6|1<<7|1<<8|1<<9), "Handle_CostumesMenu");
 	register_menucmd(register_menuid("Show_ChiefMenu_1"), (1<<0|1<<1|1<<2|1<<3|1<<4|1<<5|1<<6|1<<7|1<<8|1<<9), "Handle_ChiefMenu_1");
 	register_menucmd(register_menuid("Show_CountDownMenu"), (1<<0|1<<1|1<<2|1<<8|1<<9), "Handle_CountDownMenu");
@@ -2001,50 +2017,40 @@ Show_ShopSkillsMenu(id)
 		else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[3] \d%L \r[%d$]^n", id, "JBE_MENU_SHOP_SKILLS_DOUBLE_JUMP", iPriceDoubleJump);
 	}
 	else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[3] \d%L [%d$]^n", id, "JBE_MENU_SHOP_SKILLS_DOUBLE_JUMP", iPriceDoubleJump);
-	new iPriceRandomGlow = jbe_get_price_discount(id, g_iShopCvars[RANDOM_GLOW]);
-	if(IsNotSetBit(g_iBitRandomGlow, id))
-	{
-		if(iPriceRandomGlow <= g_iUserMoney[id])
-		{
-			iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[4] \w%L \y[%d$]^n", id, "JBE_MENU_SHOP_SKILLS_RANDOM_GLOW", iPriceRandomGlow);
-			iKeys |= (1<<3);
-		}
-		else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[4] \d%L \r[%d$]^n", id, "JBE_MENU_SHOP_SKILLS_RANDOM_GLOW", iPriceRandomGlow);
-	}
-	else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[4] \d%L [%d$]^n", id, "JBE_MENU_SHOP_SKILLS_RANDOM_GLOW", iPriceRandomGlow);
+	
 	new iPriceAutoBhop = jbe_get_price_discount(id, g_iShopCvars[AUTO_BHOP]);
 	if(IsNotSetBit(g_iBitAutoBhop, id))
 	{
 		if(iPriceAutoBhop <= g_iUserMoney[id])
 		{
-			iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[5] \w%L \y[%d$]^n", id, "JBE_MENU_SHOP_SKILLS_AUTO_BHOP", iPriceAutoBhop);
-			iKeys |= (1<<4);
+			iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[4] \w%L \y[%d$]^n", id, "JBE_MENU_SHOP_SKILLS_AUTO_BHOP", iPriceAutoBhop);
+			iKeys |= (1<<3);
 		}
-		else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[5] \d%L \r[%d$]^n", id, "JBE_MENU_SHOP_SKILLS_AUTO_BHOP", iPriceAutoBhop);
+		else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[4] \d%L \r[%d$]^n", id, "JBE_MENU_SHOP_SKILLS_AUTO_BHOP", iPriceAutoBhop);
 	}
-	else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[5] \d%L [%d$]^n", id, "JBE_MENU_SHOP_SKILLS_AUTO_BHOP", iPriceAutoBhop);
+	else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[4] \d%L [%d$]^n", id, "JBE_MENU_SHOP_SKILLS_AUTO_BHOP", iPriceAutoBhop);
 	new iPriceDoubleDamage = jbe_get_price_discount(id, g_iShopCvars[DOUBLE_DAMAGE]);
 	if(IsNotSetBit(g_iBitDoubleDamage, id))
 	{
 		if(iPriceDoubleDamage <= g_iUserMoney[id])
 		{
-			iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[6] \w%L \y[%d$]^n", id, "JBE_MENU_SHOP_SKILLS_DOUBLE_DAMAGE", iPriceDoubleDamage);
-			iKeys |= (1<<5);
+			iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[5] \w%L \y[%d$]^n", id, "JBE_MENU_SHOP_SKILLS_DOUBLE_DAMAGE", iPriceDoubleDamage);
+			iKeys |= (1<<4);
 		}
-		else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[6] \d%L \r[%d$]^n", id, "JBE_MENU_SHOP_SKILLS_DOUBLE_DAMAGE", iPriceDoubleDamage);
+		else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[5] \d%L \r[%d$]^n", id, "JBE_MENU_SHOP_SKILLS_DOUBLE_DAMAGE", iPriceDoubleDamage);
 	}
-	else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[6] \d%L [%d$]^n", id, "JBE_MENU_SHOP_SKILLS_DOUBLE_DAMAGE", iPriceDoubleDamage);
+	else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[5] \d%L [%d$]^n", id, "JBE_MENU_SHOP_SKILLS_DOUBLE_DAMAGE", iPriceDoubleDamage);
 	new iPriceLowGravity = jbe_get_price_discount(id, g_iShopCvars[LOW_GRAVITY]);
 	if(pev(id, pev_gravity) == 1.0)
 	{
 		if(iPriceLowGravity <= g_iUserMoney[id])
 		{
-			iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[7] \w%L \y[%d$]^n^n^n", id, "JBE_MENU_SHOP_SKILLS_LOW_GRAVITY", iPriceLowGravity);
-			iKeys |= (1<<6);
+			iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[6] \w%L \y[%d$]^n^n^n", id, "JBE_MENU_SHOP_SKILLS_LOW_GRAVITY", iPriceLowGravity);
+			iKeys |= (1<<5);
 		}
-		else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[7] \d%L \r[%d$]^n^n^n", id, "JBE_MENU_SHOP_SKILLS_LOW_GRAVITY", iPriceLowGravity);
+		else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[6] \d%L \r[%d$]^n^n^n", id, "JBE_MENU_SHOP_SKILLS_LOW_GRAVITY", iPriceLowGravity);
 	}
-	else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[7] \d%L [%d$]^n^n^n", id, "JBE_MENU_SHOP_SKILLS_LOW_GRAVITY", iPriceLowGravity);
+	else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[6] \d%L [%d$]^n^n^n", id, "JBE_MENU_SHOP_SKILLS_LOW_GRAVITY", iPriceLowGravity);
 	formatex(szMenu[iLen], charsmax(szMenu) - iLen, "^n\y[0] \w%L", id, "JBE_MENU_BACK");
 	return show_menu(id, iKeys, szMenu, -1, "Show_ShopSkillsMenu");
 }
@@ -2087,19 +2093,6 @@ public Handle_ShopSkillsMenu(id, iKey)
 		}
 		case 3:
 		{
-			new iPriceRandomGlow = jbe_get_price_discount(id, g_iShopCvars[RANDOM_GLOW]);
-			if(iPriceRandomGlow <= g_iUserMoney[id])
-			{
-				jbe_set_user_money(id, g_iUserMoney[id] - iPriceRandomGlow, 1);
-				SetBit(g_iBitRandomGlow, id);
-				jbe_set_user_rendering(id, kRenderFxGlowShell, random_num(0, 255), random_num(0, 255), random_num(0, 255), kRenderNormal, 0);
-				jbe_get_user_rendering(id, g_eUserRendering[id][RENDER_FX], g_eUserRendering[id][RENDER_RED], g_eUserRendering[id][RENDER_GREEN], g_eUserRendering[id][RENDER_BLUE], g_eUserRendering[id][RENDER_MODE], g_eUserRendering[id][RENDER_AMT]);
-				g_eUserRendering[id][RENDER_STATUS] = true;
-				return PLUGIN_HANDLED;
-			}
-		}
-		case 4:
-		{
 			new iPriceAutoBhop = jbe_get_price_discount(id, g_iShopCvars[AUTO_BHOP]);
 			if(iPriceAutoBhop <= g_iUserMoney[id])
 			{
@@ -2108,7 +2101,7 @@ public Handle_ShopSkillsMenu(id, iKey)
 				return PLUGIN_HANDLED;
 			}
 		}
-		case 5:
+		case 4:
 		{
 			new iPriceDoubleDamage = jbe_get_price_discount(id, g_iShopCvars[DOUBLE_DAMAGE]);
 			if(iPriceDoubleDamage <= g_iUserMoney[id])
@@ -2118,7 +2111,7 @@ public Handle_ShopSkillsMenu(id, iKey)
 				return PLUGIN_HANDLED;
 			}
 		}
-		case 6:
+		case 5:
 		{
 			new iPriceLowGravity = jbe_get_price_discount(id, g_iShopCvars[LOW_GRAVITY]);
 			if(iPriceLowGravity <= g_iUserMoney[id])
@@ -2644,32 +2637,84 @@ public Handle_MoneyAmountMenu(id, iKey)
 	return PLUGIN_HANDLED;
 }
 
+Show_CostumesTypeMenu(iPlayer) {
+	new szMenu[512], iKeys = (1<<8|1<<9), 
+	iLen = formatex(szMenu, charsmax(szMenu), "\w%L^n^n", iPlayer, "JBE_MENU_CUSTEMERS_TYPE_TITLE");
+
+	if(jbe_get_costumes_count(0)) {
+		iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[1] \w%L^n", iPlayer, "JBE_MENU_CUSTOMERS_TYPE_SIMPLE");
+		iKeys |= (1<<0);
+	}
+	else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\d[1] %L^n", iPlayer, "JBE_MENU_CUSTOMERS_TYPE_SIMPLE");
+	if(jbe_get_costumes_count(1) IsSetBit(g_iBitUserVip, iPlayer)) {
+		iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[2] \w%L^n", iPlayer, "JBE_MENU_CUSTOMERS_TYPE_VIP");
+		iKeys |= (1<<1);
+	}
+	else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[2] \w%L^n", iPlayer, "JBE_MENU_CUSTOMERS_TYPE_VIP");
+
+	if(g_eUserCostumes[iPlayer][COSTUMES]) {
+		iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[3] \w%L^n", iPlayer, "JBE_MENU_COSTUMES_TAKEOFF");
+		iKeys |= (1<<2);
+	}
+	else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[3] \w%L^n", iPlayer, "JBE_MENU_COSTUMES_TAKEOFF");
+
+	iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "^n\y[9] \w%L", iPlayer, "JBE_MENU_BACK");
+	formatex(szMenu[iLen], charsmax(szMenu) - iLen, "^n\y[0] \w%L", iPlayer, "JBE_MENU_EXIT");
+}
+
+public Handle_CostumesTypeMenu(iPlayer, iKey) {
+	switch(iKey) {
+		case 0: {
+			g_bCostumesMenuType[iPlayer] = 0;
+			return Cmd_CostumesMenu(iPlayer);
+		}
+		case 1: {
+			g_bCostumesMenuType[iPlayer] = 1;
+			return Cmd_CostumesMenu(iPlayer);
+		}
+		case 2: jbe_set_user_costumes(iPlayer, 0);
+		case 8: ClCmd_ChooseTeam(iPlayer);
+	}
+	return PLUGIN_HANDLED;
+}
+
 Cmd_CostumesMenu(id) return Show_CostumesMenu(id, g_iMenuPosition[id] = 0);
 Show_CostumesMenu(id, iPos)
 {
 	if(iPos < 0 || g_iDayMode != 1 && g_iDayMode != 2) return PLUGIN_HANDLED;
 	jbe_informer_offset_up(id);
 	new iStart = iPos * PLAYERS_PER_PAGE;
-	if(iStart > g_iCostumesListSize) iStart = g_iCostumesListSize;
+	new iCostumesListSize, aCostumes[DATA_COSTUMES_LIST];
+	if(g_bCostumesMenuType[id] == 0) {
+		iCostumesListSize = jbe_get_costumes_count(0);
+	}
+	else iCostumesListSize = jbe_get_costumes_count(1);
+	if(iStart > iCostumesListSize) iStart = iCostumesListSize;
 	iStart = iStart - (iStart % 8);
 	g_iMenuPosition[id] = iStart / PLAYERS_PER_PAGE;
 	new iEnd = iStart + PLAYERS_PER_PAGE;
-	if(iEnd > g_iCostumesListSize) iEnd = g_iCostumesListSize + (iPos ? 0 : 1);
-	new szMenu[512], iLen, iPagesNum = (g_iCostumesListSize / PLAYERS_PER_PAGE + ((g_iCostumesListSize % PLAYERS_PER_PAGE) ? 1 : 0));
+	if(iEnd > iCostumesListSize) iEnd = iCostumesListSize + (iPos ? 0 : 1);
+	new szMenu[512], iLen, iPagesNum = (iCostumesListSize / PLAYERS_PER_PAGE + ((iCostumesListSize % PLAYERS_PER_PAGE) ? 1 : 0));
 	iLen = formatex(szMenu, charsmax(szMenu), "\y%L \w[%d|%d]^n^n", id, "JBE_MENU_COSTUMES_TITLE", iPos + 1, iPagesNum);
 	new szLangPlayer[32], iKeys = (1<<9), b;
-	for(new a = iStart; a < iEnd; a++)
+	for(new a = iStart, i; a < iEnd)
 	{
-		formatex(szLangPlayer, charsmax(szLangPlayer), "JBE_MENU_COSTUMES_%d", a);
-		if(g_eUserCostumes[id][COSTUMES] != a)
-		{
-			iKeys |= (1<<b);
-			iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[%d] \w%L^n", ++b, id, szLangPlayer);
+		ArrayGetArray(g_aCostumesList, a, aCostumes);
+		if(aCostumes[COSTUMES_TYPE] == g_bCostumesMenuType[id]) {
+			formatex(szLangPlayer, charsmax(szLangPlayer), "%s", aCostumes[COSTUMES_NAME]);
+			if(g_eUserCostumes[id][COSTUMES] != a)
+			{
+				iKeys |= (1<<b);
+				iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[%d] \w%L^n", ++b, id, szLangPlayer);
+			}
+			else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[%d] \d%L^n", ++b, id, szLangPlayer);
+			a++;
+			g_bCostumesMenuType[id] = i;
 		}
-		else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[%d] \d%L^n", ++b, id, szLangPlayer);
+		else continue;
 	}
-	for(new i = b; i < PLAYERS_PER_PAGE; i++) iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "^n");
-	if(iEnd < g_iCostumesListSize)
+	for(i = b; i < PLAYERS_PER_PAGE; i++) iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "^n");
+	if(iEnd < iCostumesListSize)
 	{
 		iKeys |= (1<<8);
 		formatex(szMenu[iLen], charsmax(szMenu) - iLen, "^n\y[9] \w%L^n\y[0] \w%L", id, "JBE_MENU_NEXT", id, iPos ? "JBE_MENU_BACK" : "JBE_MENU_EXIT");
@@ -2687,7 +2732,7 @@ public Handle_CostumesMenu(id, iKey)
 		case 9: return Show_CostumesMenu(id, --g_iMenuPosition[id]);
 		default:
 		{
-			new iCostumes = g_iMenuPosition[id] * PLAYERS_PER_PAGE + iKey;
+			new iCostumes = g_bCostumesMenuType[id];
 			jbe_set_user_costumes(id, iCostumes);
 		}
 	}
@@ -6382,6 +6427,8 @@ public plugin_natives()
 	register_native("jbe_get_chief_id", "jbe_get_chief_id", 1);
 	register_native("jbe_set_user_costumes", "jbe_set_user_costumes", 1);
 	register_native("jbe_hide_user_costumes", "jbe_hide_user_costumes", 1);
+	register_native("jbe_get_user_costumes", "jbe_get_user_costumes", 1);
+	register_native("jbe_get_costumes_count", "jbe_get_costumes_count", 1);
 	register_native("jbe_prisoners_divide_color", "jbe_prisoners_divide_color", 1);
 	register_native("jbe_register_day_mode", "jbe_register_day_mode", 1);
 	register_native("jbe_get_user_voice", "jbe_get_user_voice", 1);
@@ -6813,6 +6860,30 @@ public jbe_hide_user_costumes(pPlayer)
 		return 1;
 	}
 	return 0;
+}
+
+public jbe_get_user_costumes(iPlayer, &sPath, &sName, &iType) {
+	new aCostume[DATA_COSTUMES_LIST];
+	ArrayGetArray(g_aCostumesList, g_eUserCostumes[iPlayer][COSTUMES], aCostume);
+	sPath = aCostume[COSTUMES_PATH];
+	sName = aCostume[COSTUMES_NAME];
+	iType = aCostume[COSTUMES_TYPE];
+}
+
+public jbe_get_costumes_count(iType) {
+	new aCostume[DATA_COSTUMES_LIST];
+	new iCount[2] = {0, 0};
+	for(new i = 0; i < g_iCostumesListSize; i++) {
+		ArrayGetArray(g_aCostumesList, i, aCostume);
+		if(aCostume[COSTUMES_TYPE] == 0) iCount[0]++;
+		if(aCostume[COSTUMES_TYPE] == 1) iCount[1]++; 
+	}
+	switch(iType) {
+		case 0: return iCount[0];
+		case 1: return iCount[1];
+		case 2: return (iCount[0]+iCount[1]);
+	}
+	return;
 }
 
 public jbe_prisoners_divide_color(iTeam)

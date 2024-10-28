@@ -151,6 +151,9 @@ JBE_CHAT_ID_MIN_AMOUNT_TRANSFER = !tМинимальная !yсумма для �
 JBE_CHAT_ID_SUFFICIENT_FUNDS = !yНа вашем счету !tнедостаточно средств !yдля перевода.
 JBE_CHAT_ALL_MONEY_TRANSFER = !t%s !yперевёл !g%d$ !yна счёт !t%s!y.
 
+JBE_MENU_CUSTEMERS_TYPE_TITLE = Выбор категории
+JBE_MENU_CUSTOMERS_TYPE_SIMPLE = Обычные
+JBE_MENU_CUSTOMERS_TYPE_VIP = VIP
 
 JBE_MENU_CHIEF_TITLE = Меню начальника
 JBE_MENU_CHIEF_DOOR_OPEN = Открыть клетки
