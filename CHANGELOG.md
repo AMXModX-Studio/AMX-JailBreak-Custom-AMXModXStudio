@@ -19,3 +19,10 @@
 + [UPD] Costumes Menu
 + [ADD] jbe_get_user_costumes native
 + [ADD] jbe_get_costumes_count native
+
+**0.2.1**
++ [FIX] Costumes data enum
++ [FIX] Costumes data var
++ [FIX] Main menu handler
++ [FIX] Costumes Type Menu
++ [FIX] jbe_get_costumes_count native

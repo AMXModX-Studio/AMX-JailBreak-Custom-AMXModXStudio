@@ -288,12 +288,12 @@ enum _:DATA_COSTUMES
 	bool:HIDE
 }
 enum _:DATA_COSTUMES_LIST {
-	COSTUMES_PATH,
-	COSTUMES_NAME,
+	COSTUMES_PATH[64],
+	COSTUMES_NAME[64],
 	COSTUMES_TYPE
 };
 new Array:g_aCostumesList, g_iCostumesListSize, g_eUserCostumes[MAX_PLAYERS + 1][DATA_COSTUMES];
-new g_bCostumesMenuType[MAX_PLAYER + 1];
+new g_bCostumesMenuType[MAX_PLAYERS + 1];
 
 /* -> Битсуммы, переменные и массивы для футбола -> */
 new g_iSoccerBall, Float:g_flSoccerBallOrigin[3], bool:g_bSoccerBallTouch, bool:g_bSoccerBallTrail, bool:g_bSoccerStatus,
@@ -412,7 +412,7 @@ jbe_costume_models_read_file(szCfgFile[])
 {
 	new szBuffer[64], iLine, iLen;
 	g_aCostumesList = ArrayCreate(DATA_COSTUMES_LIST);
-	new aCostumeData[DATA_COSTUMES_LIST];
+	new aCostumesList[DATA_COSTUMES_LIST];
 	new sModel[64], sName[64], iType;
 	while(read_file(szCfgFile, iLine++, szBuffer, charsmax(szBuffer), iLen))
 	{
@@ -565,7 +565,7 @@ public client_putinserver(id)
 	g_bCostumesMenuType[id] = 0;
 }
 
-public client_disconnect(id)
+public client_disconnected(id)
 {
 	if(IsNotSetBit(g_iBitUserConnected, id)) return;
 	ClearBit(g_iBitUserConnected, id);
@@ -1476,7 +1476,7 @@ public Handle_MainPnMenu(id, iKey)
 	{
 		case 0: if((g_iDayMode == 1 || g_iDayMode == 2) && IsSetBit(g_iBitUserAlive, id) && IsNotSetBit(g_iBitUserDuel, id)) return Show_ShopPrisonersMenu(id);
 		case 1: return Cmd_MoneyTransferMenu(id);
-		case 2: if(g_iDayMode == 1 || g_iDayMode == 2) return Cmd_CostumesMenu(id);
+		case 2: if(g_iDayMode == 1 || g_iDayMode == 2) return Show_CostumesTypeMenu(id);
 		case 3: if(id == g_iLastPnId && IsSetBit(g_iBitUserAlive, id)) return Show_LastPrisonerMenu(id);
 		case 4: return Show_ChooseTeamMenu(id, 1);
 		case 5: return Show_DonateMenu(id);
@@ -1536,7 +1536,7 @@ public Handle_MainGrMenu(id, iKey)
 	{
 		case 0: if((g_iDayMode == 1 || g_iDayMode == 2) && IsSetBit(g_iBitUserAlive, id) && IsNotSetBit(g_iBitUserDuel, id)) return Show_ShopGuardMenu(id);
 		case 1: return Cmd_MoneyTransferMenu(id);
-		case 2: if(g_iDayMode == 1 || g_iDayMode == 2) return Cmd_CostumesMenu(id);
+		case 2: if(g_iDayMode == 1 || g_iDayMode == 2) return Show_CostumesTypeMenu(id);
 		case 3:
 		{
 			if((g_iDayMode == 1 || g_iDayMode == 2) && IsSetBit(g_iBitUserAlive, id))
@@ -2646,7 +2646,7 @@ Show_CostumesTypeMenu(iPlayer) {
 		iKeys |= (1<<0);
 	}
 	else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\d[1] %L^n", iPlayer, "JBE_MENU_CUSTOMERS_TYPE_SIMPLE");
-	if(jbe_get_costumes_count(1) IsSetBit(g_iBitUserVip, iPlayer)) {
+	if(jbe_get_costumes_count(1) && IsSetBit(g_iBitUserVip, iPlayer)) {
 		iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[2] \w%L^n", iPlayer, "JBE_MENU_CUSTOMERS_TYPE_VIP");
 		iKeys |= (1<<1);
 	}
@@ -2660,6 +2660,7 @@ Show_CostumesTypeMenu(iPlayer) {
 
 	iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "^n\y[9] \w%L", iPlayer, "JBE_MENU_BACK");
 	formatex(szMenu[iLen], charsmax(szMenu) - iLen, "^n\y[0] \w%L", iPlayer, "JBE_MENU_EXIT");
+	return show_menu(iPlayer, iKeys, szMenu, -1, "Show_CostumesTypeMenu");
 }
 
 public Handle_CostumesTypeMenu(iPlayer, iKey) {
@@ -2683,12 +2684,9 @@ Show_CostumesMenu(id, iPos)
 {
 	if(iPos < 0 || g_iDayMode != 1 && g_iDayMode != 2) return PLUGIN_HANDLED;
 	jbe_informer_offset_up(id);
-	new iStart = iPos * PLAYERS_PER_PAGE;
-	new iCostumesListSize, aCostumes[DATA_COSTUMES_LIST];
-	if(g_bCostumesMenuType[id] == 0) {
-		iCostumesListSize = jbe_get_costumes_count(0);
-	}
-	else iCostumesListSize = jbe_get_costumes_count(1);
+	new iStart = iPos * PLAYERS_PER_PAGE, 
+	iCostumesListSize = jbe_get_costumes_count(g_bCostumesMenuType[id]);
+	
 	if(iStart > iCostumesListSize) iStart = iCostumesListSize;
 	iStart = iStart - (iStart % 8);
 	g_iMenuPosition[id] = iStart / PLAYERS_PER_PAGE;
@@ -2697,7 +2695,8 @@ Show_CostumesMenu(id, iPos)
 	new szMenu[512], iLen, iPagesNum = (iCostumesListSize / PLAYERS_PER_PAGE + ((iCostumesListSize % PLAYERS_PER_PAGE) ? 1 : 0));
 	iLen = formatex(szMenu, charsmax(szMenu), "\y%L \w[%d|%d]^n^n", id, "JBE_MENU_COSTUMES_TITLE", iPos + 1, iPagesNum);
 	new szLangPlayer[32], iKeys = (1<<9), b;
-	for(new a = iStart, i; a < iEnd)
+	new i, aCostumes[DATA_COSTUMES_LIST];
+	for(new a = iStart; a < iEnd; )
 	{
 		ArrayGetArray(g_aCostumesList, a, aCostumes);
 		if(aCostumes[COSTUMES_TYPE] == g_bCostumesMenuType[id]) {
@@ -2709,7 +2708,6 @@ Show_CostumesMenu(id, iPos)
 			}
 			else iLen += formatex(szMenu[iLen], charsmax(szMenu) - iLen, "\y[%d] \d%L^n", ++b, id, szLangPlayer);
 			a++;
-			g_bCostumesMenuType[id] = i;
 		}
 		else continue;
 	}
@@ -6878,12 +6876,7 @@ public jbe_get_costumes_count(iType) {
 		if(aCostume[COSTUMES_TYPE] == 0) iCount[0]++;
 		if(aCostume[COSTUMES_TYPE] == 1) iCount[1]++; 
 	}
-	switch(iType) {
-		case 0: return iCount[0];
-		case 1: return iCount[1];
-		case 2: return (iCount[0]+iCount[1]);
-	}
-	return;
+	return iType == 2 ? (iCount[0]+iCount[1]) : iCount[iType];
 }
 
 public jbe_prisoners_divide_color(iTeam)
